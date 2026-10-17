@@ -12,6 +12,8 @@ __pycache__/
 venv/
 env/
 .env
+.env.*
+!.env.example
 .venv
 bin/
 lib/
@@ -28,6 +30,7 @@ realtimesst.log
 kokoro_cache/
 web_cache/
 web_profile/
+generated_images/
 .vscode/
 
 # Assets (keep only what's needed)

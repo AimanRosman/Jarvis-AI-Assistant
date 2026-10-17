@@ -1,0 +1,15 @@
+# Direct third-party imports used by jarvis.py.
+# This is a starting manifest, not a tested or fully pinned environment.
+# requirements.txt is the historical package snapshot.
+websockets
+SpeechRecognition
+PySide6
+opencv-python
+PyAudio
+Pillow
+google-genai
+python-dotenv
+numpy
+openwakeword
+kokoro==0.9.4
+requests
