@@ -12,12 +12,12 @@ import threading
 from html import escape
 import subprocess
 import webbrowser
-import math
+
 import urllib.parse
 import urllib.request
 import re
 import time # Added for audio stream management
-import speech_recognition as sr
+
 
 # --- PySide6 GUI Imports ---
 from PySide6.QtWidgets import (QApplication, QMainWindow, QTextEdit, QLabel,
@@ -39,7 +39,6 @@ import PIL.Image
 from google import genai
 from dotenv import load_dotenv
 from PIL import ImageGrab
-import numpy as np
 import numpy as np
 import openwakeword
 from openwakeword.model import Model
@@ -272,7 +271,7 @@ class AI_Core(QObject):
         self.config = {
             "response_modalities": ["TEXT"],
             "system_instruction": """
-            Your name is Ada and you are my Ai assistant.
+            Your name is R.O.N.I. and you are my AI assistant.
             Always address me as sir.
             You have access to tools for searching, code execution, system actions, and IMAGE GENERATION.
             
@@ -411,7 +410,7 @@ class AI_Core(QObject):
         try:
             if not file_path or not isinstance(file_path, str): return {"status": "error", "message": "Invalid file path provided."}
             if os.path.exists(file_path): return {"status": "skipped", "message": f"The file '{file_path}' already exists."}
-            with open(file_path, 'w') as f: f.write(content)
+            with open(file_path, 'w', encoding='utf-8') as f: f.write(content)
             return {"status": "success", "message": f"Successfully created the file at '{file_path}'."}
         except Exception as e: return {"status": "error", "message": f"An error occurred while creating the file: {str(e)}"}
 
@@ -419,7 +418,7 @@ class AI_Core(QObject):
         try:
             if not file_path or not isinstance(file_path, str): return {"status": "error", "message": "Invalid file path provided."}
             if not os.path.exists(file_path): return {"status": "error", "message": f"The file '{file_path}' does not exist. Please create it first."}
-            with open(file_path, 'a') as f: f.write(f"\n{content}")
+            with open(file_path, 'a', encoding='utf-8') as f: f.write(f"\n{content}")
             return {"status": "success", "message": f"Successfully appended content to the file at '{file_path}'."}
         except Exception as e: return {"status": "error", "message": f"An error occurred while editing the file: {str(e)}"}
 
@@ -437,7 +436,7 @@ class AI_Core(QObject):
             if not file_path or not isinstance(file_path, str): return {"status": "error", "message": "Invalid file path provided."}
             if not os.path.exists(file_path): return {"status": "error", "message": f"The file '{file_path}' does not exist."}
             if not os.path.isfile(file_path): return {"status": "error", "message": f"The path '{file_path}' is not a file."}
-            with open(file_path, 'r') as f: content = f.read()
+            with open(file_path, 'r', encoding='utf-8') as f: content = f.read()
             return {"status": "success", "message": f"Successfully read the file '{file_path}'.", "content": content}
         except Exception as e: return {"status": "error", "message": f"An error occurred while reading the file: {str(e)}"}
 
@@ -553,9 +552,12 @@ class AI_Core(QObject):
                 headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'}
                 req = urllib.request.Request(search_url, headers=headers)
                 with urllib.request.urlopen(req) as response:
-                    html = response.read().decode()
+                    html = response.read().decode('utf-8')
                     # Regex to find video IDs
-                    video_ids = re.findall(r"watch\?v=(\S{11})", html)
+                    video_ids = re.findall(r"watch\?v=([a-zA-Z0-9_-]{11})", html)
+                    if not video_ids:
+                        # Try newer YouTube format
+                        video_ids = re.findall(r'"videoId":"([a-zA-Z0-9_-]{11})"', html)
                     if video_ids:
                         first_video_id = video_ids[0]
                         # Use Watch URL for better compatibility and account support
